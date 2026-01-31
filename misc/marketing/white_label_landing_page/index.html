@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Artivo для музеев — брендированный аудиогид в Telegram за 7 дней</title>
+  <meta name="description" content="Готовим тексты, озвучку и брендированного Telegram‑бота под выставку. Оплата сразу на счёт музея. QR‑код на входе — посетитель оплачивает дневной доступ и слушает аудиогид по номеру экспоната." />
+  <style>
+    :root{
+      --max:1100px; --pad: clamp(14px, 2vw, 22px);
+      --bg:#0b1020; --card:#121833; --muted:#9fb0ff; --text:#e9edff; --accent:#6ea8ff; --brand:#5cffc0; --danger:#ff6b6b;
+      --rounded: 18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:linear-gradient(180deg,#0a0e1d 0%, #0d1330 40%, #0a0e1d 100%);color:var(--text);font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,"Noto Sans",sans-serif;line-height:1.55}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:var(--max);margin:auto;padding:0 var(--pad)}
+    .btn{display:inline-flex;align-items:center;gap:.6rem;border:1px solid #3246a8;background:linear-gradient(180deg,#2a3fb0,#1e2b80);color:#fff;padding:.9rem 1.1rem;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(70,95,255,.25);transition:.2s}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(70,95,255,.35)}
+    .btn.alt{background:transparent;border-color:#3b4777;color:#cfe0ff}
+    header{border-bottom:1px solid rgba(255,255,255,.06);position:sticky;top:0;background:rgba(8,10,26,.6);backdrop-filter:saturate(140%) blur(8px);z-index:50}
+    nav{display:flex;justify-content:space-between;align-items:center;min-height:64px}
+    nav .logo{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.2px}
+    nav .logo i{width:32px;height:32px;border-radius:10px;background:conic-gradient(from 120deg, var(--brand), #83a1ff, #8efaff);display:inline-block}
+    nav .links{display:flex;gap:14px;flex-wrap:wrap}
+    nav .links a{opacity:.9;padding:.5rem .7rem;border-radius:10px}
+    nav .links a:hover{background:rgba(255,255,255,.06)}
+    .hero{padding:64px 0 28px}
+    .hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+    h1{font-size: clamp(28px, 4vw, 44px);line-height:1.15;margin:.2em 0 .4em}
+    h2{font-size: clamp(22px, 2.4vw, 28px);margin:0 0 .7rem}
+    p.lead{font-size: clamp(16px, 2vw, 18px);color:#c9d3ff;max-width:60ch}
+    .hero .card{background:radial-gradient(1200px 500px at 100% -20%, rgba(110,168,255,.25), transparent 60%), var(--card);border:1px solid rgba(255,255,255,.08);border-radius:var(--rounded);padding:22px}
+    .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+    .badge{display:inline-flex;gap:.4rem;align-items:center;padding:.35rem .6rem;border-radius:999px;background:rgba(92,255,192,.1);border:1px solid rgba(92,255,192,.3);color:#b6ffe3;font-weight:600;font-size:.9rem}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+    .kpis .k{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px}
+    .k .v{font-size:1.35rem;font-weight:800}
+
+    section{padding:56px 0;border-top:1px solid rgba(255,255,255,.06)}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px}
+    ul.clean{margin:0;padding-left:18px}
+    .muted{color:#b8c6ff}
+    .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#263070;border:1px solid #3e4bb0;font-weight:800;margin-right:10px}
+
+    .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .plan{padding:20px;border-radius:16px;background:linear-gradient(180deg,#11183a,#0f1531);border:1px solid rgba(255,255,255,.08)}
+    .plan.highlight{outline:2px solid #5cffc0;box-shadow:0 0 0 6px rgba(92,255,192,.15)}
+    .plan h3{margin:.3rem 0}
+    .small{font-size:.92rem;color:#cbd7ff}
+
+    .faq details{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin:10px 0}
+    .faq summary{cursor:pointer;font-weight:700}
+
+    footer{padding:36px 0;color:#9fb0ff}
+    .foot{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+
+    @media (max-width: 900px){
+      .hero .grid, .grid-3, .grid-2, .pricing{grid-template-columns:1fr}
+      nav .links{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav>
+        <div class="logo"><i></i> Artivo for Museums</div>
+        <div class="links">
+          <a href="#how">Как работает</a>
+          <a href="#benefits">Для музея</a>
+          <a href="#vs-devices">Сравнение</a>
+          <a href="#pricing">Тарифы</a>
+          <a href="#faq">FAQ</a>
+          <a class="btn alt" href="#contact">Запросить смету</a>
+
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="grid">
+          <div>
+            <span class="badge">Бот под ключ • деньги сразу музею</span>
+            <h1>Брендированный аудиогид в Telegram за 7 дней</h1>
+            <p class="lead">Готовим тексты, озвучку и запускаем <strong>вашего</strong> Telegram‑бота под выставку. Посетитель сканирует QR, оплачивает дневной доступ, вводит номер экспоната и сразу слушает — без аренды устройств и очередей.</p>
+            <div class="cta">
+              <a class="btn" href="#demo">Получить демо</a>
+              <a class="btn alt" href="#contact">Запросить расчёт</a>
+            </div>
+            <div class="kpis">
+              <div class="k"><div class="v">2–3 мин</div><div class="small">Средняя длительность трека</div></div>
+              <div class="k"><div class="v">7 дней</div><div class="small">Типичный срок запуска</div></div>
+              <div class="k"><div class="v">6+ языков</div><div class="small">RU / EN / DE / FR / ES / IT</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Поток для посетителя</h2>
+            <ol class="clean muted">
+              <li><span class="num">1</span>Сканирует QR‑код на входе</li>
+              <li><span class="num">2</span>Открывает бот выставки</li>
+              <li><span class="num">3</span>Оплачивает дневной доступ</li>
+              <li><span class="num">4</span>Вводит номер экспоната</li>
+              <li><span class="num">5</span>Слушает озвучку мгновенно</li>
+            </ol>
+            <p class="small" style="margin-top:10px">Контент предгенерирован и закэширован в Telegram — скорость выдачи на уровне мессенджера.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="problem">
+      <div class="wrap">
+        <h2>Почему традиционные аудиогиды неудобны</h2>
+        <div class="grid-3">
+          <div class="card"><strong>Оборудование</strong><br><span class="muted">Покупка/аренда, обслуживание, зарядка, износ — повышает затраты и риски.</span></div>
+          <div class="card"><strong>Языки</strong><br><span class="muted">Нужны десятки дорожек и обновления при каждом изменении экспозиции.</span></div>
+          <div class="card"><strong>Оплата</strong><br><span class="muted">Касса, терминалы, инкассация. Сложно масштабировать на временные выставки.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vs-devices">
+      <div class="wrap">
+        <h2>Вместо отдельных устройств с наушниками: почему лучше</h2>
+        <div class="grid-3">
+          <div class="card"><strong>0 капитальных затрат</strong><br><span class="muted">Не нужно закупать и обслуживать парк аудиогидов, док‑станции, наушники и расходники.</span></div>
+          <div class="card"><strong>Гигиена и комфорт</strong><br><span class="muted">Посетители используют свои наушники — меньше претензий, очередей и дезинфекции.</span></div>
+          <div class="card"><strong>Мгновенный масштаб</strong><br><span class="muted">Пиковые дни без дефицита устройств: Telegram выдерживает нагрузку, контент кэшируется.</span></div>
+        </div>
+        <div class="grid-3" style="margin-top:14px">
+          <div class="card"><strong>Обновления за минуты</strong><br><span class="muted">Новые дорожки и языки раскатываются без перепрошивки и логистики.</span></div>
+          <div class="card"><strong>Прямые платежи в боте</strong><br><span class="muted">Оплата сразу на счёт музея, прозрачная отчётность, без доп. терминалов.</span></div>
+          <div class="card"><strong>Аналитика по умолчанию</strong><br><span class="muted">Видно покупки, прослушивания, топ‑экспонаты и конверсию QR→оплата.</span></div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>Экономика (TCO 3–6 мес.)</h3>
+            <ul class="clean muted">
+              <li><strong>Устройства:</strong> закупка/ремонт/утеря, дезинфекция, персонал на выдаче, терминалы оплаты.</li>
+              <li><strong>Artivo BYOD:</strong> нет парка устройств, меньше персонала в зале, поддержка удалённо, быстрая смена экспозиции.</li>
+            </ul>
+            <p class="small">На пилотах экономия операционных затрат составляет до 30–60% относительно классических аудиогидов (оценка на основе типовых смет).</p>
+          </div>
+          <div class="card">
+            <h3>Опыт посетителя</h3>
+            <ul class="clean muted">
+              <li>Без очереди и залога за устройство</li>
+              <li>Свои наушники, своя громкость</li>
+              <li>Понятный сценарий: QR → оплата → номер экспоната → слушать</li>
+              <li>Доступ сохраняется на весь день в чате Telegram</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="solution">
+      <div class="wrap">
+        <h2>Решение: white‑label бот в Telegram</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Оплата сразу на счёт музея</h3>
+            <p class="muted">Подключаем вашего провайдера платежей (Stripe/ЮKassa/др.). Фискализация и отчётность — на вашей стороне. Мы предоставляем интеграцию и аналитику.</p>
+          </div>
+          <div class="card">
+            <h3>Мгновенная выдача аудио</h3>
+            <p class="muted">Готовим тексты и озвучку заранее. Отдаём по <em>telegram_file_id</em> без задержек — посетитель слушает сразу после оплаты.</p>
+          </div>
+          <div class="card">
+            <h3>Номерной ввод без ошибок</h3>
+            <p class="muted">У каждого экспоната — номер. Посетитель вводит его и получает нужную дорожку. Дополнительно поддерживаем поиск «название + автор» на разных языках.</p>
+          </div>
+          <div class="card">
+            <h3>Бренд и мультиязычность</h3>
+            <p class="muted">Имя, аватар и приветствие бота — под выставку. Поддерживаем RU/EN/DE/FR/ES/IT; можно добавить другие.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <h2>Как мы запускаем проект за 5 шагов</h2>
+        <div class="grid-3">
+          <div class="card"><span class="num">1</span><strong>Заявка</strong><br><span class="muted">Создаём тестовый бот и согласуем требования, языки и тариф.</span></div>
+          <div class="card"><span class="num">2</span><strong>CSV/Google Sheet</strong><br><span class="muted">Получаем список экспонатов: номер, название, автор, языки.</span></div>
+          <div class="card"><span class="num">3</span><strong>Контент</strong><br><span class="muted">Готовим тексты (2–3 мин, без «фантазий»), согласуем с куратором.</span></div>
+          <div class="card"><span class="num">4</span><strong>Озвучка</strong><br><span class="muted">Премиальные TTS‑голоса, тональность под выставку; техническая проверка.</span></div>
+          <div class="card"><span class="num">5</span><strong>Пуск</strong><br><span class="muted">Печатаем QR‑коды, включаем аналитику и поддержку.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits">
+      <div class="wrap">
+        <h2>Что получает музей</h2>
+        <div class="grid-3">
+          <div class="card"><strong>Новые доходы</strong><br><span class="muted">Дневной доступ, семейные билеты, пакеты залов и Donor Pass.</span></div>
+          <div class="card"><strong>Никакого железа</strong><br><span class="muted">BYOD — посетитель слушает со своего телефона, в наушниках.</span></div>
+          <div class="card"><strong>Аналитика</strong><br><span class="muted">Продажи, прослушивания, топ‑экспонаты, удержание — в удобном отчёте.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <h2>Тарифы и модели сотрудничества</h2>
+        <div class="pricing">
+          <div class="plan card">
+            <div class="small">Мини‑проект</div>
+            <h3>Setup‑fee + Revenue Share</h3>
+            <ul class="clean muted">
+              <li>Подготовка контента и запуск</li>
+              <li>Оплата посетителей идёт на счёт музея</li>
+              <li>Мы получаем % от оборота</li>
+            </ul>
+          </div>
+          <div class="plan card highlight">
+            <div class="small">Рекомендовано</div>
+            <h3>Fixed Setup + Monthly</h3>
+            <ul class="clean muted">
+              <li>Фиксированная стоимость подготовки</li>
+              <li>Абонентская плата за поддержку/аналитику</li>
+              <li>Неограниченное число прослушиваний</li>
+            </ul>
+          </div>
+          <div class="plan card">
+            <div class="small">White‑label</div>
+            <h3>Полная передача прав</h3>
+            <ul class="clean muted">
+              <li>Бренд, код бота и хостинг у музея</li>
+              <li>Наше ядро и методологии как сервис</li>
+              <li>Договор под конкретный проект</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="wrap">
+        <h2>Демо</h2>
+        <div class="grid-2">
+          <div class="card">
+            <p class="muted">Сканируйте QR, чтобы открыть демо‑бота в Telegram (1–2 трека бесплатно).</p>
+            <img alt="QR demo placeholder" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23121833'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%239fb0ff' font-family='Arial' font-size='22'%3EЗдесь будет QR для демо%3C/text%3E%3C/svg%3E" style="width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.08)"/>
+          </div>
+          <div class="card">
+            <p class="muted">Или откройте по ссылке: <a href="#" class="btn" style="margin-top:8px">Открыть демо в Telegram</a></p>
+            <p class="small" style="margin-top:10px">Демо показывает: оплату дневного доступа, ввод номера экспоната и мгновенную выдачу озвучки.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <div class="wrap">
+        <h2>FAQ</h2>
+        <details>
+          <summary>Нужен ли интернет в залах?</summary>
+          <p class="muted">Достаточно стабильного 4G/Wi‑Fi. Аудио кэшируется в Telegram, поэтому повторные прослушивания работают мгновенно.</p>
+        </details>
+        <details>
+          <summary>Можно ли использовать свои тексты и голоса?</summary>
+          <p class="muted">Да. Мы интегрируем ваши тексты/переводы и используем выбранные TTS‑голоса или ваши записи диктора.</p>
+        </details>
+        <details>
+          <summary>Как устроены платежи и чеки?</summary>
+          <p class="muted">Подключается ваш платёжный провайдер. Средства поступают сразу музею, фискализация ведётся на вашей стороне. Мы даём отчёты и веб‑хуки.</p>
+        </details>
+        <details>
+          <summary>Сколько времени готовится проект?</summary>
+          <p class="muted">Обычно 5–7 рабочих дней после получения списка экспонатов и утверждения требований по языкам.</p>
+        </details>
+        <details>
+          <summary>Как защищён контент?</summary>
+          <p class="muted">Аудио выдаётся через Telegram, доступ контролируется ботом. Исходные файлы хранятся в защищённом хранилище, логируется каждый доступ.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <h2>Запросить смету или демо</h2>
+        <div class="grid-2">
+          <div class="card">
+            <form class="muted" onsubmit="event.preventDefault();alert('Спасибо! Мы свяжемся с вами в течение рабочего дня.');">
+              <label>Название музея/выставки<br><input required placeholder="Музей современного искусства…" style="width:100%;padding:10px;border-radius:10px;border:1px solid #3b4777;background:#0b112d;color:#e9edff"></label>
+              <br>
+              <label>Контактный e‑mail<br><input type="email" required placeholder="curator@example.org" style="width:100%;padding:10px;border-radius:10px;border:1px solid #3b4777;background:#0b112d;color:#e9edff"></label>
+              <br>
+              <label>Ссылка на пресс‑релиз/список экспонатов (если есть)<br><input placeholder="Google Sheet / PDF / сайт" style="width:100%;padding:10px;border-radius:10px;border:1px solid #3b4777;background:#0b112d;color:#e9edff"></label>
+              <br>
+              <label>Комментарий<br><textarea rows="4" placeholder="Языки, сроки, особые требования…" style="width:100%;padding:10px;border-radius:10px;border:1px solid #3b4777;background:#0b112d;color:#e9edff"></textarea></label>
+              <br>
+              <button class="btn" type="submit">Получить расчёт</button>
+              <a class="btn alt" href="#demo">Посмотреть демо</a>
+            </form>
+          </div>
+          <div class="card">
+            <p class="muted">Предпочитаете почту? Напишите нам: <a href="mailto:hello@artivo.app">hello@artivo.app</a><br>или назначьте звонок: <a href="#">Calendly</a>.</p>
+            <p class="small">Мы работаем с музеями, галереями и временными экспозициями в ЕС, Великобритании и СНГ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>© Artivo, 2025 • White‑label аудиогид для музеев</div>
+      <div><a href="#">Политика конфиденциальности</a> • <a href="#">Договор</a></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+@startuml
+autonumber
+actor User
+participant "Telegram Bot" as Bot
+participant "API/DB" as API
+participant "LLM/TTS сервисы" as LLM
+participant "S3" as S3
+
+== Запрос пользователя ==
+User -> Bot : Вводит "название картины автор"
+Bot -> API : find_painting_and_author_any_lang(текст запроса)
+API -> API : Парсит и ищет по всем переводам
+
+alt Картина и автор найдены
+    API -> API : Ищет перевод (PaintingTranslation) на языке пользователя
+    alt Перевод найден
+        API -> API : Ищет аудиофайл (Audio) на языке пользователя
+        alt Аудиофайл найден
+            API -> Bot : Отдаёт ссылку на озвучку
+            Bot -> User : Озвучка (ссылка на S3)
+        else Аудиофайла нет
+            API -> LLM : (опционально) генерация TTS (synthesize_speech)
+            LLM -> S3 : upload_to_s3
+            S3 -> API : ссылка на файл
+            API -> Bot : Сообщение "Озвучка в генерации, уведомим позже"
+            Bot -> User : "Озвучка будет позже"
+        end
+    else Перевода нет
+        API -> LLM : generate_description (описание на нужном языке)
+        LLM -> API : Новый перевод
+        API -> LLM : (опционально) генерация TTS (synthesize_speech)
+        LLM -> S3 : upload_to_s3
+        S3 -> API : ссылка на файл
+        API -> Bot : Сообщение "Описание и озвучка будут позже"
+        Bot -> User : "Описание и озвучка будут позже"
+    end
+else Картины нет в базе
+    API -> LLM : generate_description(title, author, language)
+    LLM -> API : json {title, author, description}
+    API -> API : Создаёт новую картину, автора, перевод
+    API -> LLM : генерация озвучки (synthesize_speech)
+    LLM -> S3 : upload_to_s3
+    S3 -> API : ссылка на файл
+    API -> Bot : Сообщение "Картины не было, ждите описание и озвучку"
+    Bot -> User : "Картина будет сгенерирована, ждите уведомления"
+end
+
+== Позже (async) ==
+API -> Bot : Когда озвучка/описание готовы, отправить User ссылку на аудиогид
+
+@enduml

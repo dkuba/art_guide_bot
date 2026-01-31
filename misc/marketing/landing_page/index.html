@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<head>
+  <meta charset="utf-8">
+  <title>Artivo — art audio guide in Telegram</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Напишите «название + автор» — получите короткую озвучку о шедевре прямо в Telegram. RU/EN/DE/FR.">
+  <style>
+  :root {
+    --max: 980px;
+    /* NEW: фон лендинга */
+    --bg-url: url('dulwich-picture-gallery.jpg'); /* поменяй путь на свой файл */
+    --fog: 0.7; /* 0…1 — выше = светлее/«туманнее» */
+    --bg-mobile-url: url('dulwich-picture-gallery.jpg');
+    --fog-mobile: .7;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, Arial, "Helvetica Neue", sans-serif;
+    line-height: 1.55;
+    color: #111;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* NEW: еле-видимый светлый фон под контентом */
+    background:
+      linear-gradient(rgba(255,255,255,var(--fog)), rgba(255,255,255,var(--fog))),
+      center / cover no-repeat var(--bg-url);
+    background-color: #fff;          /* fallback на случай, если картинка не загрузится */
+    background-attachment: fixed;     /* можно убрать, если не нужен лёгкий параллакс */
+  }
+
+  /* мобилка: другой файл, другая позиция, больше «тумана», без fixed */
+/* мобилка: другой файл, другая позиция, больше «тумана», без fixed */
+@media (max-width: 768px){
+  body{
+    /* два слоя: 1) белая вуаль, 2) картинка */
+    background-image:
+      linear-gradient(rgba(255,255,255,var(--fog-mobile)), rgba(255,255,255,var(--fog-mobile))),
+      var(--bg-mobile-url);
+    background-position: center top, center top;
+    background-size: cover, cover;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: scroll, scroll; /* важно для iOS */
+    background-color: #fff; /* фолбэк */
+  }
+
+  .hero::after{
+    content:"";
+    position:absolute; inset:0;
+    background: rgba(255,255,255,.10);
+    pointer-events:none; z-index:-1;
+  }
+
+  .hero{ padding: 36px 18px; }
+}
+
+  header, section, footer { padding: 24px; }
+  .container { max-width: var(--max); margin: 0 auto; }
+
+  .hero {
+    padding: 48px 24px;
+    text-align: center;
+
+    /* NEW: чтобы вуаль была поверх фона body, но под текстом */
+    position: relative;
+    isolation: isolate;
+  }
+  /* Fix: не даём вуали перехватывать клики + поднимаем переключатель языка */
+ .hero::after{
+   pointer-events: none; /* слой только визуальный */
+ }
+
+
+
+  .hero h1{ font-weight:800; letter-spacing:-0.01em; }
+  .hero p { font-size: clamp(16px, 2.4vw, 20px); margin: 0 0 18px; color:#444; }
+
+  .badges { color:#555; font-size:14px; margin-top:8px; }
+  .cta { display:inline-flex; gap:12px; flex-wrap: wrap; justify-content:center; margin-top:16px; }
+  .btn { appearance:none; border:1px solid #111; background:#111; color:#fff; padding:12px 18px; border-radius:10px; text-decoration:none; font-weight:600; }
+  .btn.ghost { background:#fff; color:#111; }
+  .grid { display:grid; gap:16px; }
+  @media (min-width: 800px){ .grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } }
+
+  .card { border:1px solid #a3a3a3;
+    border-radius:12px;
+    padding:16px; display:flex;
+    flex-direction:column;
+    gap:12px;
+    position:relative;
+    overflow:visible;
+    background-color: #f8f8f8;}
+
+  .card h3 { margin-top:0; }
+  audio { width:100%; margin:12px 0 0; display:block; position:relative; z-index:2; pointer-events:auto; }
+  details { border:1px solid #eee; border-radius:10px; padding:12px 14px; }
+  details+details { margin-top:10px; }
+  .footer { color:#555; font-size:14px; }
+  .qr { width:280px; height:280px; border:1px solid #eee; border-radius:8px; display:block; margin:12px auto 0; background:#fafafa center/cover no-repeat url('qr.png'); }
+  .lang { position:fixed; right:12px; top:12px; display:flex; gap:6px; }
+
+  .lang a { text-decoration:none; font-weight:600; color:#111; border:1px solid #ddd; padding:6px 10px; border-radius:8px; background:#fff; }
+  .lang a.active { background:#111; color:#fff; border-color:#111; }
+  .muted { color:#666; font-size: 14px; }
+
+  /* Testimonials carousel */
+  .carousel { position: relative; overflow: hidden; padding:0 48px; }
+  .carousel-track { display: flex; transition: transform .4s ease; will-change: transform; }
+  .testimonial { flex: 0 0 100%; padding: 8px; }
+  @media (min-width: 700px){ .testimonial { flex-basis: 50%; } }
+  @media (min-width: 1000px){ .testimonial { flex-basis: 33.333%; } }
+  .t-card { border:1px solid #a3a3a3; border-radius:14px; padding:16px; height:100%; display:flex; flex-direction:column; gap:12px; background-color: #f8f8f8;}
+  .t-head { display:flex; align-items:center; gap:12px; }
+  .t-ava { width:44px; height:44px; border-radius:50%; object-fit:cover; border:1px solid #ddd; }
+  .t-name { font-weight:700; }
+  .t-role { color:#666; font-size:14px; }
+  .t-quote { color:#222; }
+  .carousel-nav { display:flex; justify-content:center; gap:8px; margin-top:10px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#ddd; border:none; padding:0; }
+  .dot.active { background:#111; }
+  .arrow { position:absolute; top:50%; transform:translateY(-50%); background:#111; color:#fff; border:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; cursor:pointer; z-index:5; box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  .arrow.left { left:12px; }
+  .arrow.right { right:12px; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+  /* spacing & stacking fixes */
+  .card .btn { margin-top: 10px; align-self:flex-start; position:relative; z-index:1; }
+  .carousel-track { padding: 4px 0; }
+  @media (min-width: 900px){ .carousel{ padding:0 60px; } }
+
+  /* ensure overlays don't block audio */
+  .carousel, .carousel * { pointer-events:auto; }
+
+  /* Fix: поднимаем переключатель языка над всем */
+.lang{
+  z-index: 1000;     /* выше секций/оверлеев */
+  pointer-events: auto;
+}
+
+/* Fix: если будет декоративная вуаль в hero — она не ловит клики и лежит ниже */
+.hero::after{
+  pointer-events: none;
+  z-index: -1;       /* слой ниже контента и кнопок */
+}
+</style>
+
+</head>
+<body>
+  <!-- Language switch -->
+  <nav class="lang" aria-label="Language switcher">
+    <a href="?lang=en" data-lang="en">EN</a>
+    <a href="?lang=ru" data-lang="ru">RU</a>
+    <a href="?lang=de" data-lang="de">DE</a>
+    <!---<a href="?lang=fr" data-lang="fr">FR</a>--->
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1 data-i18n="hero_title">Artivo — аудиогид по картинам в Telegram</h1>
+      <p data-i18n="hero_sub">Напишите «название + автор» — через минуту услышите живой рассказ о шедевре.</p>
+      <div class="cta">
+        <a class="btn" href="https://t.me/artivo_bot_bot" data-evt="cta_telegram" data-i18n="cta_open">Открыть в Telegram</a>
+        <a class="btn ghost" href="#demos" data-evt="cta_demo" data-i18n="cta_demo">Попробовать демо-аудио</a>
+      </div>
+      <div class="badges" data-i18n="hero_badges">• 🎧 Озвучка ИИ • 🖼️ Тысячи картин</div>
+      <span class="qr" aria-label="QR"></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="container grid cols-3">
+      <div class="card">
+        <h3 data-i18n="s1_title">1. Откройте бота</h3>
+        <p data-i18n="s1_text">Перейдите в Telegram по кнопке выше — работает на телефоне и компьютере.</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="s2_title">2. Напишите запрос</h3>
+        <p data-i18n="s2_text">Например: «Звёздная ночь Винсент ван Гог».</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="s3_title">3. Слушайте</h3>
+        <p data-i18n="s3_text">Короткий рассказ + источники и похожие картины.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <div class="container">
+      <h2 data-i18n="demos_title">Послушайте демо</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <strong data-i18n="demo1_name">Мона Лиза — Леонардо да Винчи</strong>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/330px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg" alt="Mona Lisa" width="250" height="350">
+          <audio controls preload="none" data-evt="demo_play" data-i18n-src="demo1_src" src="media/ru/Mona_Lisa_ru.mp3"></audio>
+          <a class="btn ghost" href="https://t.me/artivo_bot_bot?start=demo_monalisa" data-evt="open_in_bot_monalisa" data-i18n="open_in_bot">Открыть в боте</a>
+        </div>
+        <div class="card">
+          <strong data-i18n="demo2_name">Девятый вал — Иван Айвазовский</strong>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg/1200px-Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg" alt="Nine Wave" width="250" height="350">
+          <audio controls preload="none" data-evt="demo_play" data-i18n-src="demo2_src" src="media/ru/ninth-wave.mp3"></audio>
+          <a class="btn ghost" href="https://t.me/artivo_bot_bot?start=demo_ninthwave" data-evt="open_in_bot_ninthwave" data-i18n="open_in_bot">Открыть в боте</a>
+        </div>
+        <div class="card">
+          <strong data-i18n="demo3_name">Поцелуй — Густав Климт</strong>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/960px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg" alt="Kiss" width="250" height="350">
+          <audio controls preload="none" data-evt="demo_play" data-i18n-src="demo3_src" src="media/ru/kiss.mp3"></audio>
+          <a class="btn ghost" href="https://t.me/artivo_bot_bot?start=demo_kiss" data-evt="open_in_bot_kiss" data-i18n="open_in_bot">Открыть в боте</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 data-i18n="faq_title">Вопросы и ответы</h2>
+      <details class="card"><summary data-i18n="faq_q1">Что писать в боте?</summary><p data-i18n="faq_a1">Название картины и автора: «Девятый вал Айвазовский».</p></details>
+      <details class="card"><summary data-i18n="faq_q2">Можно без оплаты?</summary><p data-i18n="faq_a2">Да, есть бесплатные запросы каждый день, чтобы попробовать.</p></details>
+      <details class="card"><summary data-i18n="faq_q3">Где работает?</summary><p data-i18n="faq_a3">В любом Telegram на телефоне и компьютере.</p></details>
+      <details class="card"><summary data-i18n="faq_q4">Поддержка</summary><p><a href="mailto:support@artivo.app">support@artivo.app</a></p></details>
+    </div>
+  </section>
+
+  <!-- Testimonials Carousel -->
+  <section>
+    <div class="container">
+      <h2 data-i18n="social_title">Нас рекомендуют</h2>
+      <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Testimonials">
+        <button class="arrow left" aria-label="Previous" id="t_prev">‹</button>
+        <div class="carousel-track" id="t_track">
+          <!-- Slides (cards) -->
+          <div class="testimonial">
+            <article class="t-card">
+              <header class="t-head">
+                <img class="t-ava" src="avatars/anna.png" alt="Anna P."/>
+                <div><div class="t-name">Anna P.</div><div class="t-role" data-i18n="t1_role">Гид по искусству</div></div>
+              </header>
+              <p class="t-quote" data-i18n="t1_quote">Идеально для похода в музей — быстро, по делу.</p>
+            </article>
+          </div>
+          <div class="testimonial">
+            <article class="t-card">
+              <header class="t-head">
+                <img class="t-ava" src="avatars/igor.png" alt="Igor K."/>
+                <div><div class="t-name">Igor K.</div><div class="t-role" data-i18n="t2_role">Папа школьника</div></div>
+              </header>
+              <p class="t-quote" data-i18n="t2_quote">Ребёнку зашло: коротко и живо — без занудства.</p>
+            </article>
+          </div>
+          <div class="testimonial">
+            <article class="t-card">
+              <header class="t-head">
+                <img class="t-ava" src="avatars/claire.png" alt="Claire M."/>
+                <div><div class="t-name">Claire M.</div><div class="t-role" data-i18n="t3_role">Étudiante en histoire de l'art</div></div>
+              </header>
+              <p class="t-quote" data-i18n="t3_quote">Parfait pour réviser au musée — clair et rapide.</p>
+            </article>
+          </div>
+          <div class="testimonial">
+            <article class="t-card">
+              <header class="t-head">
+                <img class="t-ava" src="avatars/felix.png" alt="Felix W."/>
+                <div><div class="t-name">Felix W.</div><div class="t-role" data-i18n="t4_role">Lehrer</div></div>
+              </header>
+              <p class="t-quote" data-i18n="t4_quote">Kurze, prägnante Geschichten – perfekt für den Unterricht.</p>
+            </article>
+          </div>
+          <div class="testimonial">
+            <article class="t-card">
+              <header class="t-head">
+                <img class="t-ava" src="avatars/sophia.png" alt="Sophia R."/>
+                <div><div class="t-name">Sophia R.</div><div class="t-role" data-i18n="t5_role">Traveler</div></div>
+              </header>
+              <p class="t-quote" data-i18n="t5_quote">Works great offline in Telegram while roaming.</p>
+            </article>
+          </div>
+        </div>
+        <button class="arrow right" aria-label="Next" id="t_next">›</button>
+        <div class="carousel-nav" id="t_dots" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© Artivo, 2025</p>
+      <p><a href="privacy.html" data-i18n="privacy">Политика конфиденциальности</a> · <a href="mailto:support@artivo.app">support@artivo.app</a></p>
+    </div>
+  </footer>
+
+  <script>
+  // ===== Translations =====
+  const translations = {
+    ru: {
+      hero_title: "Artivo — аудиогид по картинам в Telegram",
+      hero_sub: "Напишите «название + автор» — через минуту услышите живой рассказ о шедевре.",
+      hero_badges: "• 🎧 Озвучка ИИ • 🖼️ Тысячи картин",
+      cta_open: "Открыть в Telegram",
+      cta_demo: "Попробовать демо-аудио",
+      s1_title: "1. Откройте бота",
+      s1_text: "Перейдите в Telegram по кнопке выше — работает на телефоне и компьютере.",
+      s2_title: "2. Напишите запрос",
+      s2_text: "Например: «Звёздная ночь Винсент ван Гог».",
+      s3_title: "3. Слушайте",
+      s3_text: "Увлекательный рассказ.",
+      demos_title: "Послушайте демо",
+      demo1_name: "Мона Лиза — Леонардо да Винчи",
+      demo2_name: "Девятый вал — Иван Айвазовский",
+      demo3_name: "Поцелуй — Густав Климт",
+      open_in_bot: "Открыть в боте",
+      faq_title: "Вопросы и ответы",
+      faq_q1: "Что писать в боте?",
+      faq_a1: "Название картины и автора: «Девятый вал Айвазовский».",
+      faq_q2: "Можно без оплаты?",
+      faq_a2: "Да, есть бесплатные запросы чтобы попробовать.",
+      faq_q3: "Где работает?",
+      faq_a3: "В любом Telegram на телефоне и компьютере.",
+      faq_q4: "Поддержка",
+      social_title: "Нас рекомендуют",
+      t1_role: "Гид по искусству",
+      t1_quote: "Идеально для похода в музей — быстро, по делу.",
+      t2_role: "Турист",
+      t2_quote: "Не люблю музейные аудиогиды. Предпочитаю свой телефон. Artivo стал для меня находкой",
+      t3_role: "Домохозяйка",
+      t3_quote: "Идеально для повторения в музее — ясно и быстро.",
+      t4_role: "Учитель",
+      t4_quote: "Короткие, ёмкие истории — отлично для уроков.",
+      t5_role: "Путешественница",
+      t5_quote: "Отлично работает офлайн в Telegram в роуминге.",
+      privacy: "Политика конфиденциальности",
+      demo1_src: "media/ru/Mona_Lisa_ru.mp3",
+      demo2_src: "media/ru/The_Ninth_Wave_Ivan_Aivazovsky_ru.mp3",
+      demo3_src: "media/ru/Kiss_Gustav_Klimt_ru.mp3"
+    },
+    en: {
+      hero_title: "Artivo — an art audio guide in Telegram",
+      hero_sub: "Type \"title + author\" and get a short, lively story in under a minute.",
+      hero_badges: "• 🎧 AI narration • 🖼️ Thousands of paintings",
+      cta_open: "Open in Telegram",
+      cta_demo: "Try demo audio",
+      s1_title: "1. Open the bot",
+      s1_text: "Tap the button above — works on mobile and desktop.",
+      s2_title: "2. Type your query",
+      s2_text: "Example: \"Starry Night Vincent van Gogh\".",
+      s3_title: "3. Listen",
+      s3_text: "A fascinating story.",
+      demos_title: "Listen to demos",
+      demo1_name: "Mona Lisa — Leonardo da Vinci",
+      demo2_name: "The Ninth Wave — Ivan Aivazovsky",
+      demo3_name: "The Kiss — Gustav Klimt",
+      open_in_bot: "Open in bot",
+      faq_title: "FAQ",
+      faq_q1: "What should I type?",
+      faq_a1: "Painting title and author: \"The Ninth Wave Aivazovsky\".",
+      faq_q2: "Can I try for free?",
+      faq_a2: "Yes, you get free trial requests.",
+      faq_q3: "Where does it work?",
+      faq_a3: "In any Telegram app on phone and desktop.",
+      faq_q4: "Support",
+      social_title: "What people say",
+      t1_role: "Art guide",
+      t1_quote: "Perfect for museums — quick and on point.",
+      t2_role: "Tourist",
+      t2_quote: "I don't like museum audio guides. I prefer my phone.",
+      t3_role: "Housewife",
+      t3_quote: "Great for revising at the museum — clear and fast.",
+      t4_role: "Teacher",
+      t4_quote: "Concise stories — great for class.",
+      t5_role: "Traveler",
+      t5_quote: "Works great offline in Telegram while roaming.",
+      privacy: "Privacy Policy",
+      demo1_src: "media/en/Mona_Lisa_en.mp3",
+      demo2_src: "media/en/The_Ninth_Wave_Ivan_Aivazovsky_en.mp3",
+      demo3_src: "media/en/Kiss_Gustav_Klimt_en.mp3"
+    },
+    de: {
+      hero_title: "Artivo — Audio-Guide zu Gemälden in Telegram",
+      hero_sub: "Tippen Sie \"Titel + Künstler\" und erhalten Sie in unter einer Minute eine kurze, lebendige Geschichte.",
+      hero_badges: "• 🎧 KI-Sprachausgabe • 🖼️ Tausende Gemälde",
+      cta_open: "In Telegram öffnen",
+      cta_demo: "Demo anhören",
+      s1_title: "1. Bot öffnen",
+      s1_text: "Tippen Sie auf die Schaltfläche oben — mobil & Desktop.",
+      s2_title: "2. Anfrage eingeben",
+      s2_text: "Beispiel: \"Sternennacht Vincent van Gogh\".",
+      s3_title: "3. Anhören",
+      s3_text: "Eine faszinierende Geschichte.",
+      demos_title: "Demos anhören",
+      demo1_name: "Mona Lisa — Leonardo da Vinci",
+      demo2_name: "Die Neunte Welle — Iwan Aiwasowski",
+      demo3_name: "Der Kuss — Gustav Klimt",
+      open_in_bot: "Im Bot öffnen",
+      faq_title: "FAQ",
+      faq_q1: "Was soll ich schreiben?",
+      faq_a1: "Titel und Künstler: \"Die Neunte Welle Aiwasowski\".",
+      faq_q2: "Kostenlos testen?",
+      faq_a2: "Ja, kostenlose Anfragen zum Ausprobieren sind enthalten.",
+      faq_q3: "Wo funktioniert es?",
+      faq_a3: "In jeder Telegram-App auf Handy und Desktop.",
+      faq_q4: "Support",
+      social_title: "Stimmen",
+      t1_role: "Kunstführer",
+      t1_quote: "Perfekt für Museen — schnell und auf den Punkt.",
+      t2_role: "Tourist",
+      t2_quote: "Ich mag keine Audioguides in Museen. Ich bevorzuge mein Telefon.",
+      t3_role: "Hausfrau",
+      t3_quote: "Ideal zum Wiederholen im Museum — klar und schnell.",
+      t4_role: "Lehrer",
+      t4_quote: "Prägnante Geschichten – ideal für den Unterricht.",
+      t5_role: "Reisende",
+      t5_quote: "Funktioniert offline in Telegram — auch im Roaming.",
+      privacy: "Datenschutzerklärung",
+      demo1_src: "media/de/Mona_Lisa_de.mp3",
+      demo2_src: "media/de/The_Ninth_Wave_Ivan_Aivazovsky_de.mp3",
+      demo3_src: "media/de/Kiss_Gustav_Klimt_de.mp3"
+    },
+    fr: {
+      hero_title: "Artivo — audioguide d’art dans Telegram",
+      hero_sub: "Tapez \"titre + auteur\" et recevez en moins d’une minute une histoire courte et vivante.",
+      hero_badges: "• 🎧 Voix IA • 🖼️ Des milliers d’œuvres",
+      cta_open: "Ouvrir dans Telegram",
+      cta_demo: "Essayer l’audio démo",
+      s1_title: "1. Ouvrez le bot",
+      s1_text: "Appuyez sur le bouton ci-dessus — mobile et ordinateur.",
+      s2_title: "2. Saisissez la requête",
+      s2_text: "Exemple : \"La Nuit étoilée Vincent van Gogh\".",
+      s3_title: "3. Écoutez",
+      s3_text: "Une histoire fascinante.",
+      demos_title: "Écouter les démos",
+      demo1_name: "La Joconde — Léonard de Vinci",
+      demo2_name: "La Neuvième Vague — Ivan Aïvazovski",
+      demo3_name: "Le Baiser — Gustav Klimt",
+      open_in_bot: "Ouvrir dans le bot",
+      faq_title: "FAQ",
+      faq_q1: "Que dois-je écrire ?",
+      faq_a1: "Titre et auteur : \"La Neuvième Vague Aïvazovski\".",
+      faq_q2: "Essai gratuit ?",
+      faq_a2: "Oui, des requêtes gratuites quotidiennes sont incluses.",
+      faq_q3: "Où cela fonctionne-t-il ?",
+      faq_a3: "Dans toute application Telegram, mobile et ordinateur.",
+      faq_q4: "Assistance",
+      social_title: "Ils en parlent",
+      t1_role: "Guide d'art",
+      t1_quote: "Parfait au musée — rapide et précis.",
+      t2_role: "Touristique",
+      t2_quote: "Je n'aime pas les audioguides des musées. Je préfère mon téléphone.",
+      t3_role: "Ménagère",
+      t3_quote: "Idéal pour réviser au musée — clair et rapide.",
+      t4_role: "Enseignant",
+      t4_quote: "Des histoires concises — parfait pour la classe.",
+      t5_role: "Voyageuse",
+      t5_quote: "Fonctionne très bien hors ligne dans Telegram en itinérance.",
+      privacy: "Politique de confidentialité",
+      demo1_src: "media/fr/Mona_Lisa_fr.mp3",
+      demo2_src: "media/fr/The_Ninth_Wave_Ivan_Aivazovsky_fr.mp3",
+      demo3_src: "media/fr/Kiss_Gustav_Klimt_fr.mp3"
+    }
+  };
+
+  // ===== Language init =====
+  var qs = new URLSearchParams(location.search);
+  var supported = Object.keys(translations);
+  var guess = (navigator.language || 'en').slice(0,2).toLowerCase();
+  var stored = null;
+  try { stored = localStorage.getItem('artivo_lang'); } catch(e) {}
+  //var lang = (qs.get('lang') ? qs.get('lang').toLowerCase() : null) || stored || (supported.indexOf(guess) !== -1 ? guess : 'en');
+  var lang = (qs.get('lang') ? qs.get('lang').toLowerCase() : (stored || 'en'));
+  function applyLang(l) {
+    var dict = translations[l] || translations.en;
+    document.documentElement.lang = l;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i=0;i<nodes.length;i++){
+      var el = nodes[i];
+      var key = el.getAttribute('data-i18n');
+      if (dict.hasOwnProperty(key)) { el.textContent = dict[key]; }
+    }
+    var audios = document.querySelectorAll('audio[data-i18n-src]');
+    for (var j=0;j<audios.length;j++){
+      try { audios[j].pause(); } catch(e) {}
+      var k = audios[j].getAttribute('data-i18n-src');
+      if (dict.hasOwnProperty(k)) {
+        audios[j].setAttribute('src', dict[k]);
+        try { audios[j].load(); } catch(e) {}
+      }
+    }
+    var links = document.querySelectorAll('.lang a');
+    for (var m=0;m<links.length;m++){
+      links[m].classList.toggle('active', links[m].getAttribute('data-lang') === l);
+    }
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc && dict.hero_sub) desc.setAttribute('content', dict.hero_sub);
+    var titleEl = document.querySelector('title');
+    if (titleEl && dict.hero_title) {
+      var t = dict.hero_title.split(' — ')[0] || 'Artivo';
+      titleEl.textContent = t;
+    }
+    try { localStorage.setItem('artivo_lang', l); } catch(e) {}
+  }
+  applyLang(lang);
+
+  var langLinks = document.querySelectorAll('.lang a');
+  for (var i=0;i<langLinks.length;i++){
+    langLinks[i].addEventListener('click', function(e){
+      e.preventDefault();
+      var l = this.getAttribute('data-lang');
+      var url = new URL(location.href);
+      url.searchParams.set('lang', l);
+      history.replaceState({}, '', url);
+      applyLang(l);
+    });
+  }
+
+  // ===== Simple tracking =====
+  function track(evt, meta){ if (!meta) meta = {}; if (window.console) console.log('[track]', evt, meta); }
+  var evtEls = document.querySelectorAll('[data-evt]');
+  for (var n=0;n<evtEls.length;n++){
+    evtEls[n].addEventListener('click', function(){ track(this.getAttribute('data-evt')); });
+  }
+  var demoAud = document.querySelectorAll('audio[data-evt="demo_play"]');
+  for (var p=0;p<demoAud.length;p++){
+    demoAud[p].addEventListener('play', function(){ track('demo_play', {src: this.currentSrc}); });
+  }
+
+  // ===== Testimonials carousel =====
+  var trackEl = document.getElementById('t_track');
+  var dotsEl = document.getElementById('t_dots');
+  var prevBtn = document.getElementById('t_prev');
+  var nextBtn = document.getElementById('t_next');
+  var indexPage = 0;
+
+  function slidesPerView(){
+    var w = window.innerWidth;
+    if (w >= 1000) return 3;
+    if (w >= 700) return 2;
+    return 1;
+  }
+  function totalPages(){
+    var total = trackEl.children.length;
+    var spv = slidesPerView();
+    var pages = Math.ceil(total / spv);
+    return pages < 1 ? 1 : pages;
+  }
+  function renderDots(){
+    dotsEl.innerHTML = '';
+    var pages = totalPages();
+    for (var i=0;i<pages;i++){
+      var b = document.createElement('button');
+      b.className = 'dot' + (i===indexPage ? ' active' : '');
+      b.setAttribute('aria-label', 'Go to slide ' + (i+1));
+      (function(idx){ b.addEventListener('click', function(){ indexPage=idx; updateCarousel(); }); })(i);
+      dotsEl.appendChild(b);
+    }
+  }
+  function updateCarousel(){
+    var width = trackEl.getBoundingClientRect().width;
+    var pages = totalPages();
+    if (indexPage >= pages) indexPage = pages-1;
+    if (indexPage < 0) indexPage = 0;
+    var offset = -(indexPage * width);
+    trackEl.style.transform = 'translateX(' + offset + 'px)';
+    var ch = dotsEl.children;
+    for (var i=0;i<ch.length;i++){
+      ch[i].classList.toggle('active', i===indexPage);
+    }
+  }
+  function recalc(){ indexPage = 0; renderDots(); updateCarousel(); }
+  prevBtn.addEventListener('click', function(){ indexPage--; updateCarousel(); });
+  nextBtn.addEventListener('click', function(){ indexPage++; updateCarousel(); });
+  window.addEventListener('resize', recalc);
+  window.addEventListener('orientationchange', recalc);
+  setInterval(function(){ indexPage = (indexPage + 1) % totalPages(); updateCarousel(); }, 5000);
+  recalc();
+</script>
+</body>
+</html>

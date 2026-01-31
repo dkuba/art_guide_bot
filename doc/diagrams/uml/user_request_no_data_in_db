@@ -1,0 +1,43 @@
+@startuml
+actor User as "Пользователь (Telegram)"
+participant Bot as "Telegram Bot (Aiogram)"
+participant API as "FastAPI Backend"
+participant DB as "Database (Postgres/SQLite)"
+participant LLM as "LLM Service (OpenAI/YandexGPT)"
+participant TTS as "TTS Service (Yandex SpeechKit)"
+participant S3 as "S3 Storage"
+
+== Запрос пользователя ==
+User -> Bot : /start или\n"название картины + автор"
+
+Bot -> API : [POST] /parse_painting (поиск картины/автора)
+API -> DB : SELECT * FROM painting_translations JOIN author_translations
+DB --> API : (ничего не найдено)
+API --> Bot : "Нет такой картины/автора"
+
+== Генерация через LLM ==
+Bot -> LLM : generate_description(title, author, language)
+LLM --> Bot : { "title": ..., "author": ..., "description": ... } (JSON)
+
+== Создание сущностей в БД ==
+Bot -> API : [POST] /paintings/ (создать картину + перевод)
+API -> DB : INSERT INTO paintings, painting_translations, authors, author_translations (если новых авторов нет - только painting)
+DB --> API : painting_id, translation_id
+API --> Bot : painting_id
+
+== Генерация аудио через TTS ==
+Bot -> TTS : synthesize_speech(description, language)
+TTS --> Bot : audio_bytes
+
+Bot -> S3 : upload_to_s3(audio_bytes, s3_path)
+S3 --> Bot : s3_path
+
+== Сохранение аудиозаписи ==
+Bot -> API : [POST] /audio/ (painting_id, language, s3_path)
+API -> DB : INSERT INTO audio
+DB --> API : OK
+
+== Ответ пользователю ==
+Bot -> User : "Картина добавлена!\nОписание: ...\n[Ссылка на аудио]"
+
+@enduml

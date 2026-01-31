@@ -1,0 +1,79 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Poetry
+.poetry/
+
+# Environments
+.env
+.venv/
+venv/
+env/
+ENV/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+.coverage
+htmlcov/
+.tox/
+.nox/
+.cache/
+pytest_cache/
+
+# Django stuff (если вдруг используешь)
+*.log
+local_settings.py
+db.sqlite3
+
+# FastAPI, Uvicorn
+*.pid
+
+# Media
+media/
+*.ogg
+*.mp3
+*.wav
+
+# S3 backups
+*.bak
+*.tar
+*.zip
+
+# Logs
+logs/
+*.log
+
+# MacOS / Windows
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# Pycharm
+.idea
+
+# Docker
+docker-compose.override.yml
+__docker_build__/
+
+# Locust results
+loadtest/report*
+loadtest/*.csv
+loadtest/.locust/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# MyPy & Pylint
+.mypy_cache/
+.pylint.d/
+/Dockerfile
